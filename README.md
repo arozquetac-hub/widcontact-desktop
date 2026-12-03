@@ -25,9 +25,8 @@ npm start
 
 ## Publicar una versión
 
-1. Cambia `version` en `package.json` (por ejemplo `1.0.1`).
-2. Crea y sube la etiqueta `v1.0.1`.
+Cambia `version` en `package.json` (por ejemplo `1.0.1`) y sube el cambio a `main`.
 
-GitHub compila el instalador y lo publica en Releases. Las apps instaladas se actualizan al abrirse.
+GitHub compila el instalador y lo publica en Releases con la etiqueta `v1.0.1`. Las apps instaladas se actualizan al abrirse. Si la versión ya estaba publicada, solo se ejecutan las pruebas.
 
 El instalador aún no está firmado, así que Windows muestra un aviso de editor desconocido la primera vez.
