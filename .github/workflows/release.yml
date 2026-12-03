@@ -34,8 +34,17 @@ jobs:
           if gh release view "$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "published=true" >> "$GITHUB_OUTPUT"; else echo "published=false" >> "$GITHUB_OUTPUT"; fi
       - run: npm ci
       - run: npm test
-      - name: Compilar y publicar el instalador
+      - name: Compilar el instalador
         if: steps.version.outputs.published == 'false'
-        run: npx electron-builder --win --publish always
+        run: npx electron-builder --win --publish never
+      - name: Publicar la versión
+        if: steps.version.outputs.published == 'false'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # latest.yml is what installed apps read to find the new installer.
+        run: |
+          test -f dist/latest.yml
+          gh release create "${{ steps.version.outputs.tag }}" dist/WidContact-Setup.exe dist/WidContact-Setup.exe.blockmap dist/latest.yml \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WidContact ${{ steps.version.outputs.tag }}" \
+            --notes "Instalador de WidContact para Windows. Las aplicaciones instaladas se actualizan solas al abrirse."
