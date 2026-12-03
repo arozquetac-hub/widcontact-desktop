@@ -1,0 +1,70 @@
+{
+  "name": "widcontact-desktop",
+  "productName": "WidContact",
+  "version": "1.0.0",
+  "description": "WidContact para Windows: estudio de overlays con conector TikFinity integrado.",
+  "author": "WidContact",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.widcontact.desktop",
+    "productName": "WidContact",
+    "copyright": "WidContact",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "WidContact-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WidContact",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "arozquetac-hub",
+        "repo": "widcontact-desktop",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "overrides": {
+    "minimatch": "^11.0.8",
+    "tar": "^8.0.2"
+  }
+}
