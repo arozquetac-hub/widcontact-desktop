@@ -31,7 +31,9 @@ jobs:
         run: |
           version="v$(node -p "require('./package.json').version")"
           echo "tag=$version" >> "$GITHUB_OUTPUT"
-          if gh release view "$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "published=true" >> "$GITHUB_OUTPUT"; else echo "published=false" >> "$GITHUB_OUTPUT"; fi
+          # A release only counts as published when it carries the update manifest.
+          if gh release view "$version" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.yml; then echo "published=true" >> "$GITHUB_OUTPUT"; else echo "published=false" >> "$GITHUB_OUTPUT"; fi
+          if gh release view "$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - run: npm ci
       - run: npm test
       - name: Compilar el instalador
@@ -45,6 +47,11 @@ jobs:
         # latest.yml is what installed apps read to find the new installer.
         run: |
           test -f dist/latest.yml
-          gh release create "${{ steps.version.outputs.tag }}" dist/WidContact-Setup.exe dist/WidContact-Setup.exe.blockmap dist/latest.yml \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WidContact ${{ steps.version.outputs.tag }}" \
-            --notes "Instalador de WidContact para Windows. Las aplicaciones instaladas se actualizan solas al abrirse."
+          files="dist/WidContact-Setup.exe dist/WidContact-Setup.exe.blockmap dist/latest.yml"
+          if [ "${{ steps.version.outputs.exists }}" = "true" ]; then
+            gh release upload "${{ steps.version.outputs.tag }}" $files --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "${{ steps.version.outputs.tag }}" $files --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "WidContact ${{ steps.version.outputs.tag }}" \
+              --notes "Instalador de WidContact para Windows. Las aplicaciones instaladas se actualizan solas al abrirse."
+          fi
