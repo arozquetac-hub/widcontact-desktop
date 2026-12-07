@@ -2,14 +2,11 @@
 
 const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, session, shell, nativeImage } = require('electron');
-const WebSocket = require('ws');
 const config = require('./config');
-const { createBridge, TOKEN } = require('./bridge');
 const { runStartupUpdate, scheduleBackgroundUpdates } = require('./updater');
 
 const icon = path.join(__dirname, '..', 'assets', 'icon.png');
-let mainWindow = null, splash = null, tray = null, bridge = null, quitting = false;
-let bridgeState = { running: false, tikfinity: 'waiting', cloud: 'idle', queued: 0, sent: 0, dropped: 0, lastEventAt: 0, reason: '' };
+let mainWindow = null, splash = null, tray = null, quitting = false;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.setAppUserModelId('com.widcontact.desktop');
@@ -77,18 +74,6 @@ function createMainWindow() {
   });
   contents.on('render-process-gone', () => { if (!quitting) void mainWindow?.loadURL(config.START_URL); });
   mainWindow.once('ready-to-show', () => { mainWindow?.show(); splash?.close(); });
-  mainWindow.on('close', event => {
-    if (quitting || !bridge) return;
-    event.preventDefault();
-    const choice = dialog.showMessageBoxSync(mainWindow, {
-      type: 'question', title: 'WidContact', icon: nativeImage.createFromPath(icon),
-      message: 'El conector LIVE está activo',
-      detail: 'Si cierras WidContact, tus overlays dejarán de recibir eventos de TikFinity.',
-      buttons: ['Seguir en segundo plano', 'Cerrar y desconectar', 'Cancelar'], defaultId: 0, cancelId: 2, noLink: true,
-    });
-    if (choice === 0) { ensureTray(); mainWindow.hide(); }
-    if (choice === 1) { quitting = true; app.quit(); }
-  });
   mainWindow.on('closed', () => { mainWindow = null; });
   return mainWindow.loadURL(config.START_URL);
 }
@@ -105,30 +90,16 @@ function ensureTray() {
   tray.on('click', showMain);
 }
 
-// ---- TikFinity connector ---------------------------------------------------
-function publishBridge(state) {
-  bridgeState = state;
-  if (!state.running) bridge = null;
-  if (mainWindow && !mainWindow.isDestroyed() && isWidContact(mainWindow.webContents.getURL())) mainWindow.webContents.send('bridge:state', state);
-}
-function stopBridge() { const current = bridge; bridge = null; current?.stop('stopped'); }
-// Only WidContact's own top-level page in the main window may control the connector.
+// ---- Page bridge -------------------------------------------------------------
+// La conexión con el LIVE la hace el servidor de WidContact: la app solo informa su versión.
 function trusted(event) {
   return Boolean(mainWindow && event.sender === mainWindow.webContents && event.senderFrame === mainWindow.webContents.mainFrame && isWidContact(event.senderFrame.url));
 }
 ipcMain.handle('app:version', event => trusted(event) ? app.getVersion() : null);
-ipcMain.handle('bridge:state', event => trusted(event) ? bridgeState : null);
-ipcMain.handle('bridge:stop', event => { if (!trusted(event)) return null; stopBridge(); return bridgeState; });
-ipcMain.handle('bridge:start', (event, token) => {
-  if (!trusted(event) || typeof token !== 'string' || !TOKEN.test(token)) return null;
-  stopBridge();
-  bridge = createBridge({ endpoint: config.BRIDGE_ENDPOINT, tikfinityUrl: config.TIKFINITY_URL, token, WebSocketImpl: WebSocket, onState: publishBridge });
-  return bridgeState;
-});
 
 // ---- Lifecycle -------------------------------------------------------------
 app.on('second-instance', showMain);
-app.on('before-quit', () => { quitting = true; stopBridge(); });
+app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
@@ -151,9 +122,9 @@ app.whenReady().then(async () => {
       void dialog.showMessageBox(mainWindow, {
         type: 'info', title: 'WidContact', icon: nativeImage.createFromPath(icon),
         message: `WidContact ${version} está lista`,
-        detail: bridge ? 'Se instalará cuando cierres la aplicación, para no interrumpir tu LIVE.' : 'Se instalará al cerrar la aplicación. También puedes reiniciar ahora.',
-        buttons: bridge ? ['Entendido'] : ['Reiniciar ahora', 'Más tarde'], defaultId: 0, cancelId: bridge ? 0 : 1, noLink: true,
-      }).then(result => { if (!bridge && result.response === 0) { quitting = true; require('electron-updater').autoUpdater.quitAndInstall(true, true); } });
+        detail: 'Se instalará al cerrar la aplicación. También puedes reiniciar ahora.',
+        buttons: ['Reiniciar ahora', 'Más tarde'], defaultId: 0, cancelId: 1, noLink: true,
+      }).then(result => { if (result.response === 0) { quitting = true; require('electron-updater').autoUpdater.quitAndInstall(true, true); } });
     },
   });
 });

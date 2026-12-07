@@ -1,19 +1,18 @@
 # WidContact para Windows
 
-Aplicación de escritorio de [WidContact](https://widcontact.com). Abre el estudio de overlays e incluye el conector de TikFinity, sin scripts aparte ni Node.js.
+Aplicación de escritorio de [WidContact](https://widcontact.com). Abre el estudio de overlays. La conexión con tu TikTok LIVE la hace el servidor de WidContact con tu usuario: no hace falta ningún otro programa.
 
 ## Qué hace
 
 - Abre el estudio de WidContact en una ventana propia.
-- Conecta TikFinity Desktop (`ws://127.0.0.1:21213`) con tus overlays desde la propia app.
+- Conecta tu LIVE desde la propia app con solo tu usuario de TikTok.
 - Se actualiza sola: al abrirla busca una versión nueva, la descarga y la instala.
 
 ## Seguridad
 
 - La ventana está aislada: sin Node.js en la página, con `sandbox` y `contextIsolation`.
 - Solo navega a `widcontact.com` y al inicio de sesión de TikTok; cualquier otro enlace se abre en el navegador.
-- El conector solo habla con TikFinity en esta computadora y con `https://widcontact.com/api/live/bridge`.
-- La app no contiene claves. La autorización del conector la entrega el servidor a tu sesión y caduca.
+- La app no contiene claves: la conexión con el directo se hace en el servidor.
 
 ## Desarrollo
 

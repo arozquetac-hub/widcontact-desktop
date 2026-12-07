@@ -1,8 +1,8 @@
 {
   "name": "widcontact-desktop",
   "productName": "WidContact",
-  "version": "1.0.1",
-  "description": "WidContact para Windows: estudio de overlays con conector TikFinity integrado.",
+  "version": "1.0.2",
+  "description": "WidContact para Windows: estudio de overlays para TikTok LIVE.",
   "author": "WidContact",
   "license": "UNLICENSED",
   "private": true,
@@ -14,8 +14,7 @@
     "release": "electron-builder --win --publish always"
   },
   "dependencies": {
-    "electron-updater": "6.8.11",
-    "ws": "8.23.1"
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "electron": "45.6.0",

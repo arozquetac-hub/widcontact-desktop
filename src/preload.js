@@ -8,14 +8,5 @@ if (location.origin === 'https://widcontact.com') {
   contextBridge.exposeInMainWorld('widcontactDesktop', Object.freeze({
     isDesktop: true,
     version: () => ipcRenderer.invoke('app:version'),
-    startBridge: token => ipcRenderer.invoke('bridge:start', String(token || '')),
-    stopBridge: () => ipcRenderer.invoke('bridge:stop'),
-    bridgeState: () => ipcRenderer.invoke('bridge:state'),
-    onBridgeState: listener => {
-      if (typeof listener !== 'function') return () => {};
-      const handler = (_event, state) => listener(state);
-      ipcRenderer.on('bridge:state', handler);
-      return () => ipcRenderer.removeListener('bridge:state', handler);
-    },
   }));
 }
