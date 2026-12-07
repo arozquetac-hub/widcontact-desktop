@@ -6,7 +6,7 @@ const config = require('./config');
 const { runStartupUpdate, scheduleBackgroundUpdates } = require('./updater');
 
 const icon = path.join(__dirname, '..', 'assets', 'icon.png');
-let mainWindow = null, splash = null, tray = null, quitting = false;
+let mainWindow = null, splash = null, tray = null, signIn = null, quitting = false;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.setAppUserModelId('com.widcontact.desktop');
@@ -24,15 +24,47 @@ function openOutside(address) {
 }
 const securePreferences = extra => ({ contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged, ...extra });
 
+// El inicio de sesión con TikTok se abre en su propia ventana, con su botón de cerrar: quien no
+// quiera continuar la cierra y vuelve a WidContact tal como estaba. Antes ocupaba la ventana
+// principal y no había forma de regresar.
+function openSignIn(address) {
+  if (signIn && !signIn.isDestroyed()) { signIn.focus(); return; }
+  const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+  const child = new BrowserWindow({
+    width: 520, height: 780, minWidth: 420, minHeight: 600, parent, modal: Boolean(parent), show: false,
+    backgroundColor: '#ffffff', icon, title: 'Iniciar sesión con TikTok · cierra esta ventana para cancelar', autoHideMenuBar: true,
+    webPreferences: securePreferences(),
+  });
+  signIn = child;
+  let finished = false;
+  // TikTok devuelve al usuario a WidContact: esa dirección se abre en la ventana principal.
+  const finish = (event, address) => {
+    if (finished || !isWidContact(address)) return;
+    finished = true; event.preventDefault();
+    if (mainWindow && !mainWindow.isDestroyed()) void mainWindow.loadURL(address);
+    child.destroy();
+  };
+  child.webContents.on('will-navigate', finish);
+  child.webContents.on('will-redirect', finish);
+  child.on('page-title-updated', event => event.preventDefault());
+  child.once('ready-to-show', () => child.show());
+  child.on('closed', () => {
+    if (signIn === child) signIn = null;
+    // Cancelado: la página principal pudo quedar esperando; se recarga para dejarla lista.
+    if (!finished && !quitting && mainWindow && !mainWindow.isDestroyed() && isWidContact(mainWindow.webContents.getURL())) mainWindow.webContents.reload();
+  });
+  void child.loadURL(address);
+}
+
 function guard(contents) {
-  contents.on('will-navigate', (event, address) => {
-    if (isWidContact(address) || isSignIn(address)) return;
+  const fromMain = () => Boolean(mainWindow && !mainWindow.isDestroyed() && contents === mainWindow.webContents);
+  const route = (event, address) => {
+    if (isWidContact(address)) return;
+    if (isSignIn(address)) { if (fromMain()) { event.preventDefault(); openSignIn(address); } return; }
     event.preventDefault(); openOutside(address);
-  });
-  contents.on('will-redirect', (event, address) => {
-    if (isWidContact(address) || isSignIn(address)) return;
-    event.preventDefault(); openOutside(address);
-  });
+  };
+  contents.on('will-navigate', route);
+  contents.on('will-redirect', route);
   contents.setWindowOpenHandler(({ url }) => {
     // Overlay previews and community pages open in their own window; everything else goes to the browser.
     if (isWidContact(url)) return { action: 'allow', overrideBrowserWindowOptions: { width: 1100, height: 760, icon, backgroundColor: '#03050c', autoHideMenuBar: true, webPreferences: securePreferences() } };

@@ -16,3 +16,9 @@ test('el preload solo expone la versión en widcontact.com', () => {
   assert.match(text, /location\.origin === 'https:\/\/widcontact\.com'/);
   assert.doesNotMatch(text, /startBridge|stopBridge/);
 });
+
+test('el inicio de sesión con TikTok se abre en una ventana aparte que se puede cerrar', () => {
+  const text = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  assert.match(text, /function openSignIn\(address\)/);
+  assert.match(text, /if \(isSignIn\(address\)\) \{ if \(fromMain\(\)\) \{ event\.preventDefault\(\); openSignIn\(address\); \} return; \}/);
+});
