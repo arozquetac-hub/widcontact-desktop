@@ -6,7 +6,7 @@ const config = require('./config');
 const { runStartupUpdate, scheduleBackgroundUpdates } = require('./updater');
 
 const icon = path.join(__dirname, '..', 'assets', 'icon.png');
-let mainWindow = null, splash = null, tray = null, signIn = null, quitting = false;
+let mainWindow = null, splash = null, tray = null, quitting = false;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.setAppUserModelId('com.widcontact.desktop');
@@ -14,53 +14,16 @@ app.setAppUserModelId('com.widcontact.desktop');
 // ---- Navigation policy -----------------------------------------------------
 function parse(address) { try { return new URL(address); } catch { return null; } }
 const isWidContact = address => parse(address)?.origin === config.ORIGIN;
-function isSignIn(address) {
-  const url = parse(address);
-  return Boolean(url && url.protocol === 'https:' && config.LOGIN_HOSTS.some(host => url.hostname === host || url.hostname.endsWith(`.${host}`)));
-}
 function openOutside(address) {
   const url = parse(address);
   if (url && (url.protocol === 'https:' || url.protocol === 'mailto:')) void shell.openExternal(url.href);
 }
 const securePreferences = extra => ({ contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged, ...extra });
 
-// El inicio de sesión con TikTok se abre en su propia ventana, con su botón de cerrar: quien no
-// quiera continuar la cierra y vuelve a WidContact tal como estaba. Antes ocupaba la ventana
-// principal y no había forma de regresar.
-function openSignIn(address) {
-  if (signIn && !signIn.isDestroyed()) { signIn.focus(); return; }
-  const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
-  const child = new BrowserWindow({
-    width: 520, height: 780, minWidth: 420, minHeight: 600, parent, modal: Boolean(parent), show: false,
-    backgroundColor: '#ffffff', icon, title: 'Iniciar sesión con TikTok · cierra esta ventana para cancelar', autoHideMenuBar: true,
-    webPreferences: securePreferences(),
-  });
-  signIn = child;
-  let finished = false;
-  // TikTok devuelve al usuario a WidContact: esa dirección se abre en la ventana principal.
-  const finish = (event, address) => {
-    if (finished || !isWidContact(address)) return;
-    finished = true; event.preventDefault();
-    if (mainWindow && !mainWindow.isDestroyed()) void mainWindow.loadURL(address);
-    child.destroy();
-  };
-  child.webContents.on('will-navigate', finish);
-  child.webContents.on('will-redirect', finish);
-  child.on('page-title-updated', event => event.preventDefault());
-  child.once('ready-to-show', () => child.show());
-  child.on('closed', () => {
-    if (signIn === child) signIn = null;
-    // Cancelado: la página principal pudo quedar esperando; se recarga para dejarla lista.
-    if (!finished && !quitting && mainWindow && !mainWindow.isDestroyed() && isWidContact(mainWindow.webContents.getURL())) mainWindow.webContents.reload();
-  });
-  void child.loadURL(address);
-}
-
+// La app solo muestra widcontact.com: cualquier otra dirección se abre en el navegador del equipo.
 function guard(contents) {
-  const fromMain = () => Boolean(mainWindow && !mainWindow.isDestroyed() && contents === mainWindow.webContents);
   const route = (event, address) => {
     if (isWidContact(address)) return;
-    if (isSignIn(address)) { if (fromMain()) { event.preventDefault(); openSignIn(address); } return; }
     event.preventDefault(); openOutside(address);
   };
   contents.on('will-navigate', route);
