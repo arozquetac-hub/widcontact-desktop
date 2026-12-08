@@ -1,7 +1,8 @@
 'use strict';
 
 const path = require('node:path');
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, session, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, session, shell, nativeImage } = require('electron');
+const { createShortcuts } = require('./shortcuts');
 const config = require('./config');
 const { runStartupUpdate, scheduleBackgroundUpdates } = require('./updater');
 const keys = require('./keys');
@@ -101,10 +102,14 @@ ipcMain.handle('keys:available', event => trusted(event) && keys.available());
 ipcMain.handle('keys:press', (event, input) => trusted(event) ? answer(keys.press(input || {})) : { ok: false, message: 'No permitido.' });
 ipcMain.handle('rcon:test', (event, input) => trusted(event) ? answer(Promise.resolve().then(() => rcon.test(rconOptions(input)))) : { ok: false, message: 'No permitido.' });
 ipcMain.handle('rcon:run', (event, input) => trusted(event) ? answer(Promise.resolve().then(() => rcon.run(rconOptions(input), input?.commands))) : { ok: false, message: 'No permitido.' });
+// Atajos globales de las wins: la página dice cuáles quiere y recibe cuál se pulsó.
+const shortcuts = createShortcuts(globalShortcut, value => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('shortcuts:fired', value); });
+ipcMain.handle('shortcuts:set', (event, list) => trusted(event) ? { ok: true, value: shortcuts.set(list) } : { ok: false, message: 'No permitido.' });
 
 // ---- Lifecycle -------------------------------------------------------------
 app.on('second-instance', showMain);
 app.on('before-quit', () => { quitting = true; keys.stop(); rcon.closeAll(); });
+app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {

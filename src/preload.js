@@ -8,10 +8,16 @@ if (location.origin === 'https://widcontact.com') {
   contextBridge.exposeInMainWorld('widcontactDesktop', Object.freeze({
     isDesktop: true,
     version: () => ipcRenderer.invoke('app:version'),
-    features: Object.freeze(['keys', 'rcon']),
+    features: Object.freeze(['keys', 'rcon', 'shortcuts']),
     keysAvailable: () => ipcRenderer.invoke('keys:available'),
     pressKeys: input => ipcRenderer.invoke('keys:press', input),
     rconTest: input => ipcRenderer.invoke('rcon:test', input),
     rcon: input => ipcRenderer.invoke('rcon:run', input),
+    setShortcuts: list => ipcRenderer.invoke('shortcuts:set', list),
+    onShortcut: callback => {
+      const listener = (_event, value) => { if (typeof value === 'string') callback(value); };
+      ipcRenderer.on('shortcuts:fired', listener);
+      return () => ipcRenderer.removeListener('shortcuts:fired', listener);
+    },
   }));
 }
