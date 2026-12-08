@@ -4,6 +4,8 @@ const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, session, shell, nativeImage } = require('electron');
 const config = require('./config');
 const { runStartupUpdate, scheduleBackgroundUpdates } = require('./updater');
+const keys = require('./keys');
+const rcon = require('./rcon');
 
 const icon = path.join(__dirname, '..', 'assets', 'icon.png');
 let mainWindow = null, splash = null, tray = null, quitting = false;
@@ -91,15 +93,24 @@ function trusted(event) {
   return Boolean(mainWindow && event.sender === mainWindow.webContents && event.senderFrame === mainWindow.webContents.mainFrame && isWidContact(event.senderFrame.url));
 }
 ipcMain.handle('app:version', event => trusted(event) ? app.getVersion() : null);
+// Integraciones locales: teclas en la ventana activa y comandos RCON a un servidor de Minecraft.
+// Solo la página de WidContact puede pedirlas, y cada dato se valida aquí antes de usarlo.
+const answer = task => task.then(value => ({ ok: true, ...(value !== undefined ? { value } : {}) }), error => ({ ok: false, message: error instanceof Error ? error.message : 'No se pudo completar.' }));
+const rconOptions = input => ({ host: String(input?.host || '').trim(), port: Number(input?.port), password: String(input?.password || '') });
+ipcMain.handle('keys:available', event => trusted(event) && keys.available());
+ipcMain.handle('keys:press', (event, input) => trusted(event) ? answer(keys.press(input || {})) : { ok: false, message: 'No permitido.' });
+ipcMain.handle('rcon:test', (event, input) => trusted(event) ? answer(Promise.resolve().then(() => rcon.test(rconOptions(input)))) : { ok: false, message: 'No permitido.' });
+ipcMain.handle('rcon:run', (event, input) => trusted(event) ? answer(Promise.resolve().then(() => rcon.run(rconOptions(input), input?.commands))) : { ok: false, message: 'No permitido.' });
 
 // ---- Lifecycle -------------------------------------------------------------
 app.on('second-instance', showMain);
-app.on('before-quit', () => { quitting = true; });
+app.on('before-quit', () => { quitting = true; keys.stop(); rcon.closeAll(); });
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
-  const allowed = new Set(['clipboard-sanitized-write', 'fullscreen']);
+  // Acceso a la red local (OBS, VTube Studio, T.I.T.S. y Streamer.bot escuchan en este equipo).
+  const allowed = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-network-access', 'local-network', 'loopback-network']);
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(isWidContact(contents.getURL()) && allowed.has(permission)));
   session.defaultSession.setPermissionCheckHandler((_contents, permission, origin) => origin === config.ORIGIN && allowed.has(permission));
 
