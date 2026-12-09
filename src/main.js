@@ -33,6 +33,8 @@ function guard(contents) {
   contents.on('will-redirect', route);
   contents.setWindowOpenHandler(({ url }) => {
     // Overlay previews and community pages open in their own window; everything else goes to the browser.
+    // Los juegos se abren en una ventana de 1280 × 720 lista para capturarla en el programa de transmisión.
+    if (isWidContact(url) && parse(url)?.pathname.startsWith('/juego/')) return { action: 'allow', overrideBrowserWindowOptions: { width: 1280, height: 720, useContentSize: true, icon, backgroundColor: '#000000', autoHideMenuBar: true, title: 'WidContact · Juego', webPreferences: securePreferences({ backgroundThrottling: false }) } };
     if (isWidContact(url)) return { action: 'allow', overrideBrowserWindowOptions: { width: 1100, height: 760, icon, backgroundColor: '#03050c', autoHideMenuBar: true, webPreferences: securePreferences() } };
     openOutside(url);
     return { action: 'deny' };
