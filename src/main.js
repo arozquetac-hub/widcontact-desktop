@@ -116,8 +116,9 @@ app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
+  // Los juegos atrapan el ratón para mover la cámara; Esc lo suelta.
   // Acceso a la red local (OBS, VTube Studio, T.I.T.S. y Streamer.bot escuchan en este equipo).
-  const allowed = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-network-access', 'local-network', 'loopback-network']);
+  const allowed = new Set(['clipboard-sanitized-write', 'fullscreen', 'pointerLock', 'local-network-access', 'local-network', 'loopback-network']);
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(isWidContact(contents.getURL()) && allowed.has(permission)));
   session.defaultSession.setPermissionCheckHandler((_contents, permission, origin) => origin === config.ORIGIN && allowed.has(permission));
 
