@@ -60,9 +60,15 @@ function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1100, minHeight: 700, show: false,
     backgroundColor: '#03050c', icon, title: 'WidContact', autoHideMenuBar: true,
-    webPreferences: securePreferences({ preload: path.join(__dirname, 'preload.js') }),
+    // Sin pausas en segundo plano: minimizada sigue leyendo el LIVE y mandando acciones a tiempo.
+    webPreferences: securePreferences({ preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false }),
   });
   const contents = mainWindow.webContents;
+  // La página ya no nota que está minimizada; se le avisa para que deje de dibujar y no gaste de más.
+  // Se manda siempre el estado real: volver a pantalla completa, por ejemplo, no emite «restore».
+  const tellMinimized = () => { if (mainWindow && !contents.isDestroyed()) contents.send('window:minimized', mainWindow.isMinimized() || !mainWindow.isVisible()); };
+  for (const change of ['minimize', 'restore', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'focus', 'show', 'hide']) mainWindow.on(change, tellMinimized);
+  contents.on('did-finish-load', tellMinimized);
   contents.setUserAgent(`${contents.getUserAgent()} WidContactDesktop/${app.getVersion()}`);
   contents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;

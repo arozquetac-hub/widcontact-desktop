@@ -23,3 +23,12 @@ test('la app no abre ningún inicio de sesión de terceros', () => {
     assert.doesNotMatch(text, /LOGIN_HOSTS|openSignIn|tiktok\.com/i, file);
   }
 });
+
+test('minimizada sigue leyendo el LIVE y avisa a la página para que deje de dibujar', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  const preload = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js'), 'utf8');
+  assert.match(main, /preload: path\.join\(__dirname, 'preload\.js'\), backgroundThrottling: false/);
+  assert.match(main, /send\('window:minimized', mainWindow\.isMinimized\(\) \|\| !mainWindow\.isVisible\(\)\)/);
+  for (const change of ['minimize', 'restore', 'maximize', 'enter-full-screen', 'focus', 'show', 'hide']) assert.ok(main.includes(`'${change}'`), change);
+  assert.match(preload, /toggleAttribute\('data-minimized', value === true\)/);
+});

@@ -20,4 +20,5 @@ if (location.origin === 'https://widcontact.com') {
       return () => ipcRenderer.removeListener('shortcuts:fired', listener);
     },
   }));
+  ipcRenderer.on('window:minimized', (_event, value) => { document.documentElement?.toggleAttribute('data-minimized', value === true); });
 }
