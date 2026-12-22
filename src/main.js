@@ -65,9 +65,10 @@ function createMainWindow() {
   });
   const contents = mainWindow.webContents;
   // La página ya no nota que está minimizada; se le avisa para que deje de dibujar y no gaste de más.
-  const tellMinimized = value => () => { if (!contents.isDestroyed()) contents.send('window:minimized', value); };
-  mainWindow.on('minimize', tellMinimized(true)); mainWindow.on('hide', tellMinimized(true));
-  mainWindow.on('restore', tellMinimized(false)); mainWindow.on('show', tellMinimized(false));
+  // Se manda siempre el estado real: volver a pantalla completa, por ejemplo, no emite «restore».
+  const tellMinimized = () => { if (mainWindow && !contents.isDestroyed()) contents.send('window:minimized', mainWindow.isMinimized() || !mainWindow.isVisible()); };
+  for (const change of ['minimize', 'restore', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'focus', 'show', 'hide']) mainWindow.on(change, tellMinimized);
+  contents.on('did-finish-load', tellMinimized);
   contents.setUserAgent(`${contents.getUserAgent()} WidContactDesktop/${app.getVersion()}`);
   contents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;
