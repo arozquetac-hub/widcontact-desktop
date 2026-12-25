@@ -16,7 +16,7 @@ Aplicación de escritorio de [WidContact](https://widcontact.com). Abre el estud
 
 ## Aviso legal
 
-`AVISO_LEGAL.txt` se instala junto a `WidContact.exe` y va dentro de la app. Prohíbe la ingeniería inversa, también con asistentes de IA, y cita las leyes mexicanas que protegen el software. El aviso completo está en https://widcontact.com/propiedad-intelectual. Este repositorio es público solo para publicar las actualizaciones; su código no tiene licencia abierta.
+`AVISO_LEGAL.txt` se instala junto a `WidContact.exe`. Prohíbe la ingeniería inversa, también con asistentes de IA, y cita las leyes mexicanas que protegen el software. El aviso completo está en https://widcontact.com/propiedad-intelectual. Este repositorio es público solo para publicar las actualizaciones; su código no tiene licencia abierta.
 
 ## Desarrollo
 

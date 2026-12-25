@@ -27,8 +27,7 @@
     "files": [
       "src/**/*",
       "assets/**/*",
-      "package.json",
-      "AVISO_LEGAL.txt"
+      "package.json"
     ],
     "directories": {
       "output": "dist"
