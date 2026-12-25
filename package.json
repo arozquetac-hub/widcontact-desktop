@@ -1,10 +1,10 @@
 {
   "name": "widcontact-desktop",
   "productName": "WidContact",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "WidContact para Windows: estudio de overlays para TikTok LIVE.",
   "author": "WidContact",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN AVISO_LEGAL.txt",
   "private": true,
   "main": "src/main.js",
   "scripts": {
@@ -23,7 +23,7 @@
   "build": {
     "appId": "com.widcontact.desktop",
     "productName": "WidContact",
-    "copyright": "WidContact",
+    "copyright": "© 2026 David Arozqueta. Todos los derechos reservados.",
     "files": [
       "src/**/*",
       "assets/**/*",
@@ -59,6 +59,12 @@
         "owner": "arozquetac-hub",
         "repo": "widcontact-desktop",
         "releaseType": "release"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "AVISO_LEGAL.txt",
+        "to": "AVISO_LEGAL.txt"
       }
     ]
   },
