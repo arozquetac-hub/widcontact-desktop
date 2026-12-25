@@ -14,6 +14,10 @@ Aplicación de escritorio de [WidContact](https://widcontact.com). Abre el estud
 - Solo navega a `widcontact.com` y al inicio de sesión de TikTok; cualquier otro enlace se abre en el navegador.
 - La app no contiene claves: la conexión con el directo se hace en el servidor.
 
+## Aviso legal
+
+`AVISO_LEGAL.txt` se instala junto a `WidContact.exe` y va dentro de la app. Prohíbe la ingeniería inversa, también con asistentes de IA, y cita las leyes mexicanas que protegen el software. El aviso completo está en https://widcontact.com/propiedad-intelectual. Este repositorio es público solo para publicar las actualizaciones; su código no tiene licencia abierta.
+
 ## Desarrollo
 
 ```
