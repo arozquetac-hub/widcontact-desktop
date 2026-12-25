@@ -26,7 +26,7 @@ El titular NO autoriza a ningún asistente de inteligencia artificial ni modelo 
 La protección no depende de un registro: el derecho de autor protege la obra desde que se fija en un soporte (Ley Federal del Derecho de Autor, art. 5).
 - Ley Federal del Derecho de Autor: protege los programas de cómputo (arts. 13 fr. XI, 101 y 102), las bases de datos (arts. 107 y 110) y los programas con elementos visuales, sonoros, tridimensionales o animados (art. 111). Solo el titular puede autorizar la reproducción, modificación, distribución, decompilación, ingeniería inversa y desensamblaje (art. 106). Protege las medidas tecnológicas del software (arts. 112 y 114 Bis) y considera infracción usar o explotar un programa sin consentimiento del titular o comerciar con sistemas que desactiven su protección (art. 231, fr. V y VII).
 - Ley Federal de Protección a la Propiedad Industrial: protege como secreto industrial la información confidencial de WidContact (art. 163) y sus nombres y signos distintivos frente a usos que causen confusión.
-- Código Penal Federal: sanciona fabricar a escala comercial sistemas para desactivar la protección de un programa de cómputo (art. 424 Bis, fr. II).
+- Código Penal Federal: sanciona fabricar con fin de lucro sistemas para desactivar la protección de un programa de cómputo (art. 424 Bis, fr. II).
 El incumplimiento puede dar lugar al bloqueo del acceso, al cierre de la cuenta y a las acciones administrativas, civiles o penales que correspondan. Este aviso se aplica en la máxima medida que permita la ley; las excepciones que la ley reconoce y no pueden excluirse, como las del art. 114 Quáter de la Ley Federal del Derecho de Autor, se aplican solo en lo estrictamente necesario.
 
 6. Material de terceros
